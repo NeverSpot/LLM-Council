@@ -1,5 +1,13 @@
-import ILLM from "../Interfaces/ILLM";
+import ILLM from "../../Interfaces/ILLM";
 import OpenAI from "openai";
+
+interface LLMConfig {
+    apiKey: string;
+    model: string;
+    temperature: number;
+    top_p: number;
+    max_tokens: number;
+}
 
 export default class LLM implements ILLM{
     private readonly model: string;
@@ -8,13 +16,13 @@ export default class LLM implements ILLM{
     private readonly max_tokens: number;
     private readonly openai:OpenAI;
 
-    constructor(APIKEY: string, model: string, temperature: number, top_p: number, max_tokens: number,) {
-        this.max_tokens=max_tokens;
-        this.model=model;
-        this.temperature=temperature;
-        this.top_p=top_p;
+    constructor(config:LLMConfig) {
+        this.max_tokens=config.max_tokens;
+        this.model=config.model;
+        this.temperature=config.temperature;
+        this.top_p=config.top_p;
         this.openai = new OpenAI({
-            apiKey: APIKEY,
+            apiKey: config.apiKey,
             baseURL: "https://integrate.api.nvidia.com/v1",
         });
     }
@@ -34,7 +42,6 @@ export default class LLM implements ILLM{
         for await (const chunk of completion) {
             output+=(chunk.choices[0]?.delta?.content || '');
         }
-
         return output;
     }
     async findBestOutput(query:string,outputs:string[]):Promise<number>{
